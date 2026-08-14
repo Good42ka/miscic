@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Нажми сюда 😈</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  background:#080808;color:#fff;font-family:Arial,sans-serif;text-align:center;
+  user-select:none;touch-action:manipulation;cursor:pointer
+}
+.box{width:100%;padding:28px}
+h1{font-size:clamp(32px,10vw,54px);margin:0 0 14px}
+p{font-size:clamp(16px,5vw,20px);color:#aaa;margin:0}
+button{
+  margin-top:28px;padding:18px 30px;border:0;border-radius:16px;
+  font-size:clamp(18px,5vw,22px);font-weight:700;background:#fff;color:#000;
+  cursor:pointer;min-height:58px
+}
+button:active{transform:scale(.97)}
+#status{margin-top:18px;color:#777;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="title">Загрузка...</h1>
+  <p id="description"></p>
+  <button id="start">Загрузка...</button>
+  <div id="status"></div>
+</div>
+
+<audio id="sound" preload="auto" playsinline></audio>
+
+<script>
+let config;
+
+async function loadConfig(){
+  const r=await fetch("config.json",{cache:"no-store"});
+  config=await r.json();
+
+  document.title=config.title;
+  title.textContent=config.title;
+  description.textContent=config.description;
+  start.textContent=config.buttonText;
+
+  sound.src=config.audioFile;
+  sound.loop=!!config.loop;
+}
+
+async function launch(){
+  if(!config) return;
+
+  sound.volume=Math.min(Math.max(Number(config.volume)||1,0),1);
+
+  try{
+    await sound.play();
+    start.textContent=config.playingText;
+    start.disabled=true;
+    status.textContent="Звук запущен";
+
+    // Просим fullscreen. На мобильных срабатывает после пользовательского касания.
+    if(document.documentElement.requestFullscreen){
+      try{ await document.documentElement.requestFullscreen(); }catch(e){}
+    }
+  }catch(e){
+    status.textContent="Нажми ещё раз для запуска звука";
+    console.error(e);
+  }
+}
+
+start.addEventListener("click", e=>{
+  e.stopPropagation();
+  launch();
+});
+
+document.body.addEventListener("click", launch);
+
+document.addEventListener("touchstart", ()=>{
+  // Только подготовка интерфейса; звук запускается по явному касанию.
+},{passive:true});
+
+loadConfig().catch(()=>{
+  title.textContent="Ошибка";
+  description.textContent="Не найден config.json";
+});
+</script>
+</body>
+</html>

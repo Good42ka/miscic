@@ -1,0 +1,9 @@
+{
+  "title": "Нажми сюда 😈",
+  "description": "Нажми в любом месте для запуска звука",
+  "buttonText": "ЗАПУСТИТЬ 🔊",
+  "playingText": "🔊 ЗВУК ЗАПУЩЕН",
+  "volume": 1.0,
+  "loop": true,
+  "audioFile": "sound.mp3"
+}
